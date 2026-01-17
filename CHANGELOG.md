@@ -29,3 +29,4 @@
 - Task 3.12: add train/val/test dataset split utility and tests.
 - Task 3.13: add dataset organization script with manifests and tests.
 - Task 4.1: add audio loading/resampling utility and tests.
+- Task 4.2: add fixed-length padding/cropping utility and tests.

@@ -2,7 +2,7 @@ import importlib.util
 import tempfile
 import unittest
 
-from src.audio_processing import load_audio
+from src.audio_processing import fix_length, load_audio
 
 
 class TestAudioProcessing(unittest.TestCase):
@@ -29,6 +29,21 @@ class TestAudioProcessing(unittest.TestCase):
 
         self.assertEqual(audio.ndim, 1)
         self.assertEqual(len(audio), int(16000 * duration))
+
+    def test_fix_length_pad_and_crop(self) -> None:
+        if importlib.util.find_spec("numpy") is None:
+            self.skipTest("numpy is required for this test")
+        import numpy as np
+
+        audio = np.arange(6, dtype=np.float32)
+        padded = fix_length(audio, 10)
+        self.assertEqual(len(padded), 10)
+        np.testing.assert_array_equal(padded[2:8], audio)
+
+        audio_long = np.arange(10, dtype=np.float32)
+        cropped = fix_length(audio_long, 6)
+        self.assertEqual(len(cropped), 6)
+        np.testing.assert_array_equal(cropped, audio_long[2:8])
 
 
 if __name__ == "__main__":
