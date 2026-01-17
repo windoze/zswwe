@@ -64,4 +64,6 @@
 - Fix MFCC frame sizing, dataset cache handling, Python 3.9 typing, and metric serialization for tests.
 - Document manual dataset download steps in README.
 - Support nested dataset directory structures for noise and RIR audio files.
+- Add end-to-end training script with multi-provider TTS and heavy augmentation.
+- Add boto3 dependency and ignore e2e run artifacts.
 - Task 7.8: add demo script and tests.

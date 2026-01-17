@@ -60,3 +60,6 @@ failures/*
 *.wav
 *.mp3
 *.flac
+
+# E2E runs
+e2e_runs/

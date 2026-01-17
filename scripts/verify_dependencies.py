@@ -17,6 +17,7 @@ DEPENDENCIES = [
     "numpy",
     "scipy",
     "matplotlib",
+    "boto3",
 ]
 
 

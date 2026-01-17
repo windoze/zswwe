@@ -9,12 +9,12 @@ from pydub import AudioSegment
 import pyttsx3
 
 
-def generate_gtts(text: str, output_path: str, lang: str = "en") -> bool:
+def generate_gtts(text: str, output_path: str, lang: str = "en", tld: str = "com") -> bool:
     """Generate speech audio with gTTS and save as WAV."""
     try:
         with tempfile.TemporaryDirectory() as tmpdir:
             mp3_path = os.path.join(tmpdir, "tts.mp3")
-            gTTS(text=text, lang=lang).save(mp3_path)
+            gTTS(text=text, lang=lang, tld=tld).save(mp3_path)
             audio = AudioSegment.from_file(mp3_path)
             os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
             with open(output_path, "wb") as out_file:
