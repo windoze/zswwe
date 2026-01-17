@@ -20,6 +20,7 @@ def main() -> int:
     parser.add_argument("--cooldown", type=int, default=2, help="Cooldown windows after trigger.")
     parser.add_argument("--dry-run", action="store_true", help="Run without microphone input.")
     parser.add_argument("--max-iterations", type=int, default=0, help="Stop after N iterations.")
+    parser.add_argument("--stats-interval", type=int, default=50, help="Iterations between stats output.")
     args = parser.parse_args()
 
     buffer = RingBuffer(args.sample_rate)
@@ -52,6 +53,7 @@ def main() -> int:
     )
 
     iterations = 0
+    latencies = []
     try:
         while True:
             if stream:
@@ -63,8 +65,22 @@ def main() -> int:
 
                 buffer.push(np.zeros(args.chunk_size, dtype=np.float32))
 
+            start = time.perf_counter()
             processor.process()
+            latencies.append(time.perf_counter() - start)
             iterations += 1
+            if args.stats_interval and iterations % args.stats_interval == 0:
+                avg_ms = sum(latencies) / len(latencies) * 1000.0 if latencies else 0.0
+                latencies.clear()
+                cpu_str = ""
+                try:
+                    import psutil
+
+                    cpu = psutil.cpu_percent(interval=None)
+                    cpu_str = f", cpu={cpu:.1f}%"
+                except Exception:
+                    cpu_str = ""
+                print(f"stats: avg_latency_ms={avg_ms:.2f}{cpu_str}")
             if args.max_iterations and iterations >= args.max_iterations:
                 break
             time.sleep(args.interval_ms / 1000.0)
