@@ -47,3 +47,4 @@
 - Task 5.10: add model export script and tests.
 - Task 6.1: add ring buffer implementation and tests.
 - Task 6.2: add PyAudio input stream wrapper and tests.
+- Task 6.3: add TFLite inference wrapper and tests.
