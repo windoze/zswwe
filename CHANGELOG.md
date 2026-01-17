@@ -22,3 +22,4 @@
 - Task 3.5: add background noise mixing and tests.
 - Task 3.6: add air absorption simulation and tests.
 - Task 3.7: add audiomentations pipeline and tests.
+- Task 3.8: add spectrogram comparison visualizer.
