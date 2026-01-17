@@ -45,3 +45,4 @@
 - Task 5.8: add TFLite conversion utility and tests.
 - Task 5.9: add TFLite validation utility and tests.
 - Task 5.10: add model export script and tests.
+- Task 6.1: add ring buffer implementation and tests.
