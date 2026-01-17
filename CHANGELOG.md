@@ -20,3 +20,4 @@
 - Task 3.3: add TTS variation generator and tests.
 - Task 3.4: add reverb augmentation and tests.
 - Task 3.5: add background noise mixing and tests.
+- Task 3.6: add air absorption simulation and tests.

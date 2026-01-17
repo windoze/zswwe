@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 import soundfile as sf
 
-from src.audio_augmentation import add_background_noise, apply_reverb
+from src.audio_augmentation import add_background_noise, apply_air_absorption, apply_reverb
 
 
 class TestAudioAugmentation(unittest.TestCase):
@@ -42,6 +42,27 @@ class TestAudioAugmentation(unittest.TestCase):
         snr = 20 * np.log10(signal_rms / noise_rms)
         self.assertGreaterEqual(snr, 8.0)
         self.assertLessEqual(snr, 12.0)
+
+    def test_apply_air_absorption(self) -> None:
+        sr = 16000
+        t = np.linspace(0, 1.0, sr, False)
+        low = 0.2 * np.sin(2 * np.pi * 200 * t)
+        high = 0.2 * np.sin(2 * np.pi * 4000 * t)
+        audio = (low + high).astype(np.float32)
+
+        filtered = apply_air_absorption(audio, distance_meters=5.0, sample_rate=sr)
+
+        fft_before = np.abs(np.fft.rfft(audio))
+        fft_after = np.abs(np.fft.rfft(filtered))
+        freqs = np.fft.rfftfreq(audio.size, d=1.0 / sr)
+
+        low_band = freqs < 1000
+        high_band = freqs > 3000
+
+        high_ratio = fft_after[high_band].mean() / fft_before[high_band].mean()
+        low_ratio = fft_after[low_band].mean() / fft_before[low_band].mean()
+
+        self.assertLess(high_ratio, low_ratio)
 
 
 if __name__ == "__main__":

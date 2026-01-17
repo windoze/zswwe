@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import librosa
-from scipy.signal import fftconvolve
+from scipy.signal import butter, fftconvolve, lfilter
 
 
 def apply_reverb(audio: np.ndarray, rir_path: str) -> np.ndarray:
@@ -41,3 +41,17 @@ def add_background_noise(audio: np.ndarray, noise_path: str, snr_db: float) -> n
     mixed = audio + noise
     mixed = np.clip(mixed, -1.0, 1.0)
     return mixed.astype(np.float32)
+
+
+def apply_air_absorption(audio: np.ndarray, distance_meters: float, sample_rate: int = 16000) -> np.ndarray:
+    if distance_meters <= 0:
+        return audio
+    cutoff = max(1000.0, 8000.0 / (1.0 + distance_meters))
+    nyquist = sample_rate / 2.0
+    norm_cutoff = min(cutoff / nyquist, 0.99)
+    b, a = butter(4, norm_cutoff, btype="low")
+    filtered = lfilter(b, a, audio)
+    peak = np.max(np.abs(filtered)) if filtered.size else 0.0
+    if peak > 0:
+        filtered = filtered / peak
+    return filtered.astype(np.float32)
