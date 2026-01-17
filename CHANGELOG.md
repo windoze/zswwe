@@ -18,3 +18,4 @@
 - Task 3.1: add gTTS generator and tests.
 - Task 3.2: add pyttsx3 offline TTS generator and tests.
 - Task 3.3: add TTS variation generator and tests.
+- Task 3.4: add reverb augmentation and tests.
