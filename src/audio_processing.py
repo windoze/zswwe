@@ -62,3 +62,20 @@ def extract_mfcc(
     )
     mfcc = np.nan_to_num(mfcc, nan=0.0, posinf=0.0, neginf=0.0)
     return mfcc.astype(np.float32)[..., None]
+
+
+def preprocess_audio(
+    path: str,
+    target_sr: int = 16000,
+    target_samples: int = 16000,
+    n_mfcc: int = 40,
+    n_fft: int = 480,
+    hop_length: int = 160,
+) -> np.ndarray | None:
+    """Load, fix length, and extract MFCC features from an audio file."""
+    try:
+        audio = load_audio(path, target_sr=target_sr)
+        audio = fix_length(audio, target_samples)
+        return extract_mfcc(audio, sr=target_sr, n_mfcc=n_mfcc, n_fft=n_fft, hop_length=hop_length)
+    except Exception:
+        return None

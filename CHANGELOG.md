@@ -31,3 +31,4 @@
 - Task 4.1: add audio loading/resampling utility and tests.
 - Task 4.2: add fixed-length padding/cropping utility and tests.
 - Task 4.3: add MFCC extraction utility and tests.
+- Task 4.4: add full audio preprocessing pipeline and tests.

@@ -2,7 +2,7 @@ import importlib.util
 import tempfile
 import unittest
 
-from src.audio_processing import extract_mfcc, fix_length, load_audio
+from src.audio_processing import extract_mfcc, fix_length, load_audio, preprocess_audio
 
 
 class TestAudioProcessing(unittest.TestCase):
@@ -59,6 +59,29 @@ class TestAudioProcessing(unittest.TestCase):
         self.assertEqual(mfcc.shape[0], 40)
         self.assertEqual(mfcc.shape[-1], 1)
         self.assertFalse(np.isnan(mfcc).any())
+
+    def test_preprocess_audio_pipeline(self) -> None:
+        if (
+            importlib.util.find_spec("numpy") is None
+            or importlib.util.find_spec("soundfile") is None
+            or importlib.util.find_spec("librosa") is None
+        ):
+            self.skipTest("numpy, soundfile, and librosa are required for this test")
+        import numpy as np
+        import soundfile as sf
+
+        sr = 16000
+        audio = np.random.normal(scale=0.1, size=8000).astype(np.float32)
+        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+            sf.write(tmp.name, audio, sr)
+            features = preprocess_audio(tmp.name)
+        self.assertIsNotNone(features)
+        self.assertEqual(features.shape, (40, 98, 1))
+
+        with tempfile.NamedTemporaryFile() as tmp:
+            tmp.write(b"not audio")
+            tmp.flush()
+            self.assertIsNone(preprocess_audio(tmp.name))
 
 
 if __name__ == "__main__":
