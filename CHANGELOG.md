@@ -7,3 +7,4 @@
 - Task 1.4: add dependency verification script for import/version checks.
 - Task 1.5: add background noise download script with streaming extraction.
 - Task 1.6: add RIR download script with archive extraction support.
+- Task 1.7: add acoustic resource validation script.
