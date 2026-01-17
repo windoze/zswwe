@@ -24,3 +24,4 @@
 - Task 3.7: add audiomentations pipeline and tests.
 - Task 3.8: add spectrogram comparison visualizer.
 - Task 3.9: add batch TTS generation script and tests.
+- Task 3.10: add batch augmentation script and tests.
