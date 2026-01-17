@@ -8,3 +8,4 @@
 - Task 1.5: add background noise download script with streaming extraction.
 - Task 1.6: add RIR download script with archive extraction support.
 - Task 1.7: add acoustic resource validation script.
+- Task 2.1: add word list download/normalization script.
