@@ -43,3 +43,4 @@
 - Task 5.6: add hard negative evaluation utility and tests.
 - Task 5.7: add training CLI script and tests.
 - Task 5.8: add TFLite conversion utility and tests.
+- Task 5.9: add TFLite validation utility and tests.
