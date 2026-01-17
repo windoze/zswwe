@@ -27,3 +27,4 @@
 - Task 3.10: add batch augmentation script and tests.
 - Task 3.11: add dataset balancing utility and tests.
 - Task 3.12: add train/val/test dataset split utility and tests.
+- Task 3.13: add dataset organization script with manifests and tests.
