@@ -1,8 +1,62 @@
-.env*
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 .venv/
+venv/
+
+# Local env
+.env
+.envrc
+
+# OS
 .DS_Store
-node_modules/
-dist/
-.vscode/
-.idea/
-*.log
+
+# Data artifacts
+data/*
+!data/.gitkeep
+data/noise/*
+!data/noise/.gitkeep
+data/rir/*
+!data/rir/.gitkeep
+data/raw_tts/*
+!data/raw_tts/.gitkeep
+data/augmented/*
+!data/augmented/.gitkeep
+data/augmentation_comparison.png
+
+dataset/*
+!dataset/.gitkeep
+dataset/train/*
+!dataset/train/.gitkeep
+dataset/train/wake_word/*
+!dataset/train/wake_word/.gitkeep
+dataset/train/not_wake_word/*
+!dataset/train/not_wake_word/.gitkeep
+dataset/val/*
+!dataset/val/.gitkeep
+dataset/val/wake_word/*
+!dataset/val/wake_word/.gitkeep
+dataset/val/not_wake_word/*
+!dataset/val/not_wake_word/.gitkeep
+dataset/test/*
+!dataset/test/.gitkeep
+dataset/test/wake_word/*
+!dataset/test/wake_word/.gitkeep
+dataset/test/not_wake_word/*
+!dataset/test/not_wake_word/.gitkeep
+
+models/*
+!models/.gitkeep
+
+failures/*
+!failures/.gitkeep
+
+# Audio artifacts
+*.wav
+*.mp3
+*.flac
