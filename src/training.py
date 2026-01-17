@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 
 from src.config import ModelConfig
+from src.audio_processing import preprocess_audio
 
 
 def train_model(
@@ -65,3 +66,42 @@ def train_model(
     history_path = output_dir / f"{run_name}_history.json"
     history_path.write_text(json.dumps(history.history, indent=2))
     return history
+
+
+def evaluate_hard_negatives(
+    model,
+    hard_negative_dir: str | Path,
+    threshold: float = 0.5,
+) -> dict[str, object]:
+    """Evaluate false positive rate on hard negatives."""
+    try:
+        import numpy as np
+    except ImportError as exc:  # pragma: no cover - optional dependency guard
+        raise ImportError("numpy is required for evaluate_hard_negatives") from exc
+
+    hard_negative_dir = Path(hard_negative_dir)
+    files = list(hard_negative_dir.rglob("*.wav"))
+    if not files:
+        raise ValueError(f"No hard negative samples found in {hard_negative_dir}")
+
+    predictions = []
+    for path in files:
+        features = preprocess_audio(str(path))
+        if features is None:
+            continue
+        features = np.expand_dims(features, axis=0)
+        score = float(model.predict(features, verbose=0)[0][0])
+        predictions.append({"path": str(path), "score": score})
+
+    total = len(predictions)
+    if total == 0:
+        raise ValueError("No valid samples for hard negative evaluation.")
+
+    false_positives = sum(1 for item in predictions if item["score"] >= threshold)
+    fpr = false_positives / total
+    return {
+        "total": total,
+        "false_positives": false_positives,
+        "fpr": fpr,
+        "predictions": predictions,
+    }
