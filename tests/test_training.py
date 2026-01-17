@@ -33,6 +33,9 @@ class TestTraining(unittest.TestCase):
             )
             self.assertTrue(history.history)
             self.assertTrue((Path(tmpdir) / "test_run.keras").exists())
+            history_path = Path(tmpdir) / "test_run_history.json"
+            self.assertTrue(history_path.exists())
+            self.assertIn("precision", history.history)
 
 
 if __name__ == "__main__":
