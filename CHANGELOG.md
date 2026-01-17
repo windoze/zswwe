@@ -9,3 +9,4 @@
 - Task 1.6: add RIR download script with archive extraction support.
 - Task 1.7: add acoustic resource validation script.
 - Task 2.1: add word list download/normalization script.
+- Task 2.2: add phoneme conversion utility and tests.
