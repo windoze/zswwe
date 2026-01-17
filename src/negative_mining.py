@@ -73,3 +73,50 @@ def generate_phrase_combinations(
             combinations.append(phrase)
 
     return combinations
+
+
+def generate_easy_negatives(
+    wordlist: Iterable[str],
+    count: int,
+    target_phrase: str = "Hi Siri",
+    min_distance: int = 4,
+    seed: Optional[int] = None,
+) -> List[str]:
+    if count <= 0:
+        return []
+
+    if seed is not None:
+        import random
+
+        random.seed(seed)
+
+    normalized = _normalize_wordlist(wordlist)
+    base_phonemes = text_to_phonemes(target_phrase)
+    easy = []
+    seen = set()
+
+    common_phrases = [
+        "the weather",
+        "open door",
+        "good morning",
+        "turn on lights",
+        "play music",
+    ]
+
+    candidates = common_phrases + normalized
+
+    import random
+
+    random.shuffle(candidates)
+
+    for phrase in candidates:
+        if phrase in seen:
+            continue
+        distance = phoneme_distance(base_phonemes, text_to_phonemes(phrase))
+        if distance >= min_distance:
+            easy.append(phrase)
+            seen.add(phrase)
+        if len(easy) >= count:
+            break
+
+    return easy

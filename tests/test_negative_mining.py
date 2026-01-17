@@ -1,6 +1,10 @@
 import unittest
 
-from src.negative_mining import find_hard_negatives, generate_phrase_combinations
+from src.negative_mining import (
+    find_hard_negatives,
+    generate_easy_negatives,
+    generate_phrase_combinations,
+)
 from src.phonetics import phoneme_distance, text_to_phonemes
 
 
@@ -31,6 +35,15 @@ class TestNegativeMining(unittest.TestCase):
         self.assertTrue(any("hi silly" == c for c in combos))
         for phrase in combos:
             self.assertEqual(len(phrase.split()), 2)
+
+    def test_generate_easy_negatives(self) -> None:
+        wordlist = ["banana", "window", "computer", "mountain", "river"]
+        results = generate_easy_negatives(wordlist, count=3, seed=123)
+        self.assertEqual(len(results), 3)
+        base = text_to_phonemes("Hi Siri")
+        for phrase in results:
+            distance = phoneme_distance(base, text_to_phonemes(phrase))
+            self.assertGreaterEqual(distance, 4)
 
 
 if __name__ == "__main__":
