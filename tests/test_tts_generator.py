@@ -6,7 +6,7 @@ from unittest import mock
 
 from pydub import AudioSegment
 
-from src.tts_generator import generate_gtts, generate_pyttsx3
+from src.tts_generator import generate_gtts, generate_pyttsx3, generate_with_variations
 
 
 class TestTTSGenerator(unittest.TestCase):
@@ -70,6 +70,28 @@ class TestTTSGenerator(unittest.TestCase):
             self.assertTrue(generate_pyttsx3("hello", out1, voice_id=0))
             self.assertTrue(generate_pyttsx3("hello", out2, voice_id=1))
             with open(out1, "rb") as f1, open(out2, "rb") as f2:
+                self.assertNotEqual(f1.read(), f2.read())
+
+    def test_generate_with_variations(self) -> None:
+        def fake_write(path: str, payload: bytes) -> bool:
+            with wave.open(path, "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(16000)
+                wf.writeframes(payload * 100)
+            return True
+
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+            "src.tts_generator.generate_gtts",
+            side_effect=lambda text, path: fake_write(path, b"\x01\x02"),
+        ), mock.patch(
+            "src.tts_generator.generate_pyttsx3",
+            side_effect=lambda text, path, voice_id=0: fake_write(path, b"\x03\x04"),
+        ):
+            outputs = generate_with_variations("hello", tmpdir, count=4)
+            self.assertEqual(len(outputs), 4)
+            self.assertTrue(all(os.path.isfile(path) for path in outputs))
+            with open(outputs[0], "rb") as f1, open(outputs[1], "rb") as f2:
                 self.assertNotEqual(f1.read(), f2.read())
 
 
