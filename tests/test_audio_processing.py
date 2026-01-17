@@ -2,7 +2,7 @@ import importlib.util
 import tempfile
 import unittest
 
-from src.audio_processing import fix_length, load_audio
+from src.audio_processing import extract_mfcc, fix_length, load_audio
 
 
 class TestAudioProcessing(unittest.TestCase):
@@ -44,6 +44,21 @@ class TestAudioProcessing(unittest.TestCase):
         cropped = fix_length(audio_long, 6)
         self.assertEqual(len(cropped), 6)
         np.testing.assert_array_equal(cropped, audio_long[2:8])
+
+    def test_extract_mfcc_shape(self) -> None:
+        if (
+            importlib.util.find_spec("numpy") is None
+            or importlib.util.find_spec("librosa") is None
+        ):
+            self.skipTest("numpy and librosa are required for this test")
+        import numpy as np
+
+        sr = 16000
+        audio = np.random.normal(scale=0.1, size=sr).astype(np.float32)
+        mfcc = extract_mfcc(audio, sr=sr, n_mfcc=40, n_fft=480, hop_length=160)
+        self.assertEqual(mfcc.shape[0], 40)
+        self.assertEqual(mfcc.shape[-1], 1)
+        self.assertFalse(np.isnan(mfcc).any())
 
 
 if __name__ == "__main__":

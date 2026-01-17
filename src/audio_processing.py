@@ -38,3 +38,27 @@ def fix_length(audio: np.ndarray, target_samples: int) -> np.ndarray:
     start = max(0, (current - target_samples) // 2)
     cropped = audio[start : start + target_samples]
     return cropped.astype(np.float32)
+
+
+def extract_mfcc(
+    audio: np.ndarray,
+    sr: int = 16000,
+    n_mfcc: int = 40,
+    n_fft: int = 480,
+    hop_length: int = 160,
+) -> np.ndarray:
+    """Extract MFCC features and add channel dimension."""
+    try:
+        import numpy as np
+    except ImportError as exc:  # pragma: no cover - optional dependency guard
+        raise ImportError("numpy is required for extract_mfcc") from exc
+    try:
+        import librosa
+    except ImportError as exc:  # pragma: no cover - optional dependency guard
+        raise ImportError("librosa is required for extract_mfcc") from exc
+
+    mfcc = librosa.feature.mfcc(
+        y=audio, sr=sr, n_mfcc=n_mfcc, n_fft=n_fft, hop_length=hop_length
+    )
+    mfcc = np.nan_to_num(mfcc, nan=0.0, posinf=0.0, neginf=0.0)
+    return mfcc.astype(np.float32)[..., None]
