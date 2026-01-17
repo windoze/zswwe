@@ -37,3 +37,4 @@
 - Task 4.7: add data pipeline validation script and tests.
 - Task 5.1: add depthwise separable conv block and tests.
 - Task 5.2: add DS-CNN architecture builder and tests.
+- Task 5.3: add model configuration system with JSON/YAML support and tests.
