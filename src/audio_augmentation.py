@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 import librosa
 from scipy.signal import butter, fftconvolve, lfilter
+from audiomentations import AddBackgroundNoise, ApplyImpulseResponse, AirAbsorption, Compose
 
 
 def apply_reverb(audio: np.ndarray, rir_path: str) -> np.ndarray:
@@ -55,3 +56,32 @@ def apply_air_absorption(audio: np.ndarray, distance_meters: float, sample_rate:
     if peak > 0:
         filtered = filtered / peak
     return filtered.astype(np.float32)
+
+
+def augment_audio(audio: np.ndarray, config: dict) -> np.ndarray:
+    """Apply configured augmentation pipeline using audiomentations."""
+    sample_rate = config.get("sample_rate", 16000)
+    rir_paths = config.get("rir_paths", [])
+    noise_paths = config.get("noise_paths", [])
+    snr_range = config.get("snr_range", (5, 20))
+
+    augmenter = Compose(
+        [
+            ApplyImpulseResponse(
+                ir_path=rir_paths, p=config.get("rir_prob", 0.8)
+            ),
+            AddBackgroundNoise(
+                sounds_path=noise_paths,
+                min_snr_db=snr_range[0],
+                max_snr_db=snr_range[1],
+                p=config.get("noise_prob", 0.8),
+            ),
+            AirAbsorption(
+                min_distance=0.5,
+                max_distance=5.0,
+                p=config.get("air_prob", 0.5),
+            ),
+        ]
+    )
+    augmented = augmenter(samples=audio, sample_rate=sample_rate)
+    return augmented.astype(np.float32)

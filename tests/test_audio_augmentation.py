@@ -4,7 +4,14 @@ import unittest
 import numpy as np
 import soundfile as sf
 
-from src.audio_augmentation import add_background_noise, apply_air_absorption, apply_reverb
+import glob
+
+from src.audio_augmentation import (
+    add_background_noise,
+    apply_air_absorption,
+    apply_reverb,
+    augment_audio,
+)
 
 
 class TestAudioAugmentation(unittest.TestCase):
@@ -63,6 +70,26 @@ class TestAudioAugmentation(unittest.TestCase):
         low_ratio = fft_after[low_band].mean() / fft_before[low_band].mean()
 
         self.assertLess(high_ratio, low_ratio)
+
+    def test_augment_audio_pipeline(self) -> None:
+        sr = 16000
+        audio = np.random.normal(scale=0.05, size=sr).astype(np.float32)
+        rir_paths = glob.glob("data/rir/*.wav")
+        noise_paths = glob.glob("data/noise/*.wav")
+        self.assertTrue(rir_paths)
+        self.assertTrue(noise_paths)
+        config = {
+            "sample_rate": sr,
+            "rir_paths": rir_paths,
+            "noise_paths": noise_paths,
+            "snr_range": (5, 20),
+            "rir_prob": 0.8,
+            "noise_prob": 0.8,
+            "air_prob": 0.5,
+        }
+        augmented = augment_audio(audio, config)
+        self.assertEqual(augmented.shape, audio.shape)
+        self.assertGreater(np.abs(augmented - audio).sum(), 0.0)
 
 
 if __name__ == "__main__":
