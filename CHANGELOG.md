@@ -6,3 +6,4 @@
 - Task 1.3: add environment setup script for virtualenv creation and dependency install.
 - Task 1.4: add dependency verification script for import/version checks.
 - Task 1.5: add background noise download script with streaming extraction.
+- Task 1.6: add RIR download script with archive extraction support.
