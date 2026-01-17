@@ -41,3 +41,4 @@
 - Task 5.4: add training loop with callbacks and tests.
 - Task 5.5: add training metrics logging and history export.
 - Task 5.6: add hard negative evaluation utility and tests.
+- Task 5.7: add training CLI script and tests.
