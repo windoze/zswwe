@@ -33,3 +33,4 @@
 - Task 4.3: add MFCC extraction utility and tests.
 - Task 4.4: add full audio preprocessing pipeline and tests.
 - Task 4.5: add TensorFlow data pipeline and tests.
+- Task 4.6: add caching, prefetching, and parallel optimizations to data pipeline.

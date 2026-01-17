@@ -22,6 +22,8 @@ def create_dataset(
     batch_size: int = 32,
     shuffle: bool = True,
     subset: str | None = None,
+    cache: bool | str = True,
+    prefetch: bool = True,
 ) -> "tf.data.Dataset":
     """Create a tf.data.Dataset that yields (features, label)."""
     try:
@@ -57,5 +59,9 @@ def create_dataset(
         return features, tf.cast(label, tf.int32)
 
     ds = ds.map(_load, num_parallel_calls=tf.data.AUTOTUNE)
+    if cache:
+        ds = ds.cache(cache if isinstance(cache, str) else None)
     ds = ds.batch(batch_size)
+    if prefetch:
+        ds = ds.prefetch(tf.data.AUTOTUNE)
     return ds
