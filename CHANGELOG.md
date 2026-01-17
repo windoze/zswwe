@@ -36,3 +36,4 @@
 - Task 4.6: add caching, prefetching, and parallel optimizations to data pipeline.
 - Task 4.7: add data pipeline validation script and tests.
 - Task 5.1: add depthwise separable conv block and tests.
+- Task 5.2: add DS-CNN architecture builder and tests.
