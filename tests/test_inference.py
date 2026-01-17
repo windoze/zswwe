@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from src.export import convert_to_tflite
-from src.inference import WakeWordDetector
+from src.inference import WakeWordDetector, benchmark_inference
 from src.model import create_ds_cnn_model
 
 
@@ -26,6 +26,9 @@ class TestInference(unittest.TestCase):
             score = detector.predict(features)
             self.assertGreaterEqual(score, 0.0)
             self.assertLessEqual(score, 1.0)
+
+            report = benchmark_inference(detector, features, num_runs=3)
+            self.assertIn("mean_ms", report)
 
 
 if __name__ == "__main__":

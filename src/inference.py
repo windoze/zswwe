@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import time
 
 
 class WakeWordDetector:
@@ -30,3 +31,23 @@ class WakeWordDetector:
         self._interpreter.invoke()
         output = self._interpreter.get_tensor(self._output_details["index"])
         return float(output[0][0])
+
+
+def benchmark_inference(detector: WakeWordDetector, mfcc_features, num_runs: int = 50) -> dict[str, float]:
+    """Benchmark inference latency for a fixed input."""
+    try:
+        import numpy as np
+    except ImportError as exc:  # pragma: no cover - optional dependency guard
+        raise ImportError("numpy is required for benchmarking") from exc
+
+    features = np.asarray(mfcc_features)
+    times = []
+    for _ in range(num_runs):
+        start = time.perf_counter()
+        detector.predict(features)
+        times.append(time.perf_counter() - start)
+    return {
+        "mean_ms": float(np.mean(times) * 1000.0),
+        "std_ms": float(np.std(times) * 1000.0),
+        "max_ms": float(np.max(times) * 1000.0),
+    }
