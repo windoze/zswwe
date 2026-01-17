@@ -51,3 +51,4 @@
 - Task 6.4: add inference benchmarking utility and tests.
 - Task 6.5: add detection smoothing/debouncing and tests.
 - Task 6.6: add sliding window processor and tests.
+- Task 6.7: add real-time inference script and tests.
