@@ -16,7 +16,9 @@ def convert_to_tflite(
 
     model_path = Path(model_path)
     output_path = Path(output_path)
-    model = tf.keras.models.load_model(model_path)
+    from src.metrics import f1_score
+
+    model = tf.keras.models.load_model(model_path, custom_objects={"f1_score": f1_score})
 
     converter = tf.lite.TFLiteConverter.from_keras_model(model)
     if quantize:

@@ -61,4 +61,5 @@
 - Task 7.6: add full pipeline integration test.
 - Task 7.7: add project README documentation.
 - Task 7.8: add demo script and tests.
+- Fix MFCC frame sizing, dataset cache handling, Python 3.9 typing, and metric serialization for tests.
 - Task 7.8: add demo script and tests.

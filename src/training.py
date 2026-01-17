@@ -5,6 +5,7 @@ import json
 
 from src.config import ModelConfig
 from src.audio_processing import preprocess_audio
+from src.metrics import f1_score
 
 
 def train_model(
@@ -27,14 +28,6 @@ def train_model(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     learning_rate = config.learning_rate if config else 1e-3
-    def f1_score(y_true, y_pred):
-        y_pred_bin = tf.cast(y_pred > 0.5, tf.float32)
-        y_true = tf.cast(y_true, tf.float32)
-        tp = tf.reduce_sum(y_true * y_pred_bin)
-        precision = tp / (tf.reduce_sum(y_pred_bin) + 1e-7)
-        recall = tp / (tf.reduce_sum(y_true) + 1e-7)
-        return 2 * precision * recall / (precision + recall + 1e-7)
-
     model.compile(
         optimizer=optimizers.Adam(learning_rate=learning_rate),
         loss="binary_crossentropy",
@@ -49,11 +42,11 @@ def train_model(
     cb = [
         callbacks.EarlyStopping(patience=5, restore_best_weights=True),
         callbacks.ModelCheckpoint(
-            filepath=output_dir / f"{run_name}.keras",
+            filepath=str(output_dir / f"{run_name}.keras"),
             monitor="val_loss",
             save_best_only=True,
         ),
-        callbacks.TensorBoard(log_dir=output_dir / "logs" / run_name),
+        callbacks.TensorBoard(log_dir=str(output_dir / "logs" / run_name)),
     ]
 
     history = model.fit(

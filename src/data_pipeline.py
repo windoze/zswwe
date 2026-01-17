@@ -60,7 +60,10 @@ def create_dataset(
 
     ds = ds.map(_load, num_parallel_calls=tf.data.AUTOTUNE)
     if cache:
-        ds = ds.cache(cache if isinstance(cache, str) else None)
+        if isinstance(cache, str):
+            ds = ds.cache(cache)
+        else:
+            ds = ds.cache()
     ds = ds.batch(batch_size)
     if prefetch:
         ds = ds.prefetch(tf.data.AUTOTUNE)

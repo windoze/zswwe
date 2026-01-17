@@ -58,7 +58,12 @@ def extract_mfcc(
         raise ImportError("librosa is required for extract_mfcc") from exc
 
     mfcc = librosa.feature.mfcc(
-        y=audio, sr=sr, n_mfcc=n_mfcc, n_fft=n_fft, hop_length=hop_length
+        y=audio,
+        sr=sr,
+        n_mfcc=n_mfcc,
+        n_fft=n_fft,
+        hop_length=hop_length,
+        center=False,
     )
     mfcc = np.nan_to_num(mfcc, nan=0.0, posinf=0.0, neginf=0.0)
     return mfcc.astype(np.float32)[..., None]

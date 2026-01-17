@@ -2,6 +2,7 @@
 import argparse
 import time
 from pathlib import Path
+from typing import Optional
 
 from src.data_pipeline import create_dataset
 
@@ -9,7 +10,7 @@ from src.data_pipeline import create_dataset
 def validate_data_pipeline(
     data_dir: Path,
     batch_size: int = 8,
-    subset: str | None = None,
+    subset: Optional[str] = None,
 ) -> dict[str, float]:
     ds = create_dataset(data_dir, batch_size=batch_size, shuffle=False, subset=subset)
 
