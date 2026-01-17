@@ -50,3 +50,4 @@
 - Task 6.3: add TFLite inference wrapper and tests.
 - Task 6.4: add inference benchmarking utility and tests.
 - Task 6.5: add detection smoothing/debouncing and tests.
+- Task 6.6: add sliding window processor and tests.
