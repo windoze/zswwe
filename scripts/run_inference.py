@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 import argparse
 import time
+import select
+import sys
 
 from src.audio_input import AudioInputStream
+from src.failure_logger import FailureLogger
 from src.inference import WakeWordDetector
 from src.ring_buffer import RingBuffer
 from src.sliding_window import SlidingWindowProcessor
@@ -21,6 +24,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true", help="Run without microphone input.")
     parser.add_argument("--max-iterations", type=int, default=0, help="Stop after N iterations.")
     parser.add_argument("--stats-interval", type=int, default=50, help="Iterations between stats output.")
+    parser.add_argument("--failure-dir", default="failures", help="Directory to store failure audio.")
     args = parser.parse_args()
 
     buffer = RingBuffer(args.sample_rate)
@@ -30,6 +34,8 @@ def main() -> int:
 
     def on_detect(score: float) -> None:
         print(f"WAKE WORD DETECTED! score={score:.3f}")
+
+    logger = FailureLogger(args.failure_dir, sample_rate=args.sample_rate)
 
     if args.dry_run:
         class DummyDetector:
@@ -54,6 +60,7 @@ def main() -> int:
 
     iterations = 0
     latencies = []
+    print("Press 'F' + Enter to log false negative, 'N' + Enter to log false positive.")
     try:
         while True:
             if stream:
@@ -69,6 +76,14 @@ def main() -> int:
             processor.process()
             latencies.append(time.perf_counter() - start)
             iterations += 1
+            if sys.stdin in select.select([sys.stdin], [], [], 0)[0]:
+                key = sys.stdin.readline().strip().lower()
+                if key == "f":
+                    path = logger.log_false_negative(buffer.get())
+                    print(f"Saved false negative to {path}")
+                elif key == "n":
+                    path = logger.log_false_positive(buffer.get())
+                    print(f"Saved false positive to {path}")
             if args.stats_interval and iterations % args.stats_interval == 0:
                 avg_ms = sum(latencies) / len(latencies) * 1000.0 if latencies else 0.0
                 latencies.clear()

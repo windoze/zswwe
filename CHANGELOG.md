@@ -54,3 +54,4 @@
 - Task 6.7: add real-time inference script and tests.
 - Task 6.8: add performance monitoring stats to inference script.
 - Task 7.1: add failure logging utility and tests.
+- Task 7.2: add keyboard controls for failure logging in inference script.
