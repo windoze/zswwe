@@ -322,6 +322,11 @@ def main() -> int:
     parser.add_argument("--test-total", type=int, default=2000, help="Test sample count.")
     parser.add_argument("--max-rounds", type=int, default=2, help="Max retraining rounds.")
     parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Run a small-scale flow for quick validation.",
+    )
+    parser.add_argument(
         "--allow-missing-aws",
         action="store_true",
         help="Allow running without AWS Polly voices (not recommended).",
@@ -342,6 +347,11 @@ def main() -> int:
     sampler = VoiceSampler(voices, rng)
 
     hard_phrases, easy_phrases = _phrase_pool(phrase, wordlist, hard_min=100, easy_min=100)
+
+    if args.smoke:
+        args.train_total = min(args.train_total, 2000)
+        args.test_total = min(args.test_total, 200)
+        args.max_rounds = 1
 
     train_counts = {
         "positive": int(args.train_total * 0.5),

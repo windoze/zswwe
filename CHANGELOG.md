@@ -66,4 +66,5 @@
 - Support nested dataset directory structures for noise and RIR audio files.
 - Add end-to-end training script with multi-provider TTS and heavy augmentation.
 - Add boto3 dependency and ignore e2e run artifacts.
+- Add smoke-run mode to e2e training wrapper.
 - Task 7.8: add demo script and tests.
