@@ -56,3 +56,4 @@
 - Task 7.1: add failure logging utility and tests.
 - Task 7.2: add keyboard controls for failure logging in inference script.
 - Task 7.3: add fine-tuning preparation utility and tests.
+- Task 7.4: add fine-tuning dataset builder and tests.
