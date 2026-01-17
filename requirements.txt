@@ -1,0 +1,13 @@
+tensorflow==2.15.0
+librosa==0.10.1
+g2p_en==2.1.0
+audiomentations==0.34.1
+pydub==0.25.1
+soundfile==0.12.1
+gTTS==2.5.1
+pyttsx3==2.90
+scikit-learn==1.4.2
+pyaudio==0.2.14
+numpy==1.26.4
+scipy==1.11.4
+matplotlib==3.8.3
