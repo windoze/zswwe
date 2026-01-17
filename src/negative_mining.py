@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Iterable, List
+from typing import Iterable, List, Optional
 
 from src.phonetics import phoneme_distance, text_to_phonemes
 
@@ -38,3 +38,38 @@ def find_hard_negatives(
 
     candidates.sort(key=lambda item: (item[0], item[1]))
     return [phrase for _, phrase in candidates]
+
+
+def _count_syllables(word: str) -> int:
+    phonemes = text_to_phonemes(word)
+    return sum(1 for phoneme in phonemes if any(ch.isdigit() for ch in phoneme))
+
+
+def generate_phrase_combinations(
+    words: Iterable[str],
+    target_syllable_count: int,
+    target_phrase: Optional[str] = None,
+    max_distance: int = 3,
+) -> List[str]:
+    normalized = _normalize_wordlist(words)
+    if target_syllable_count <= 0:
+        return []
+
+    target_phonemes = text_to_phonemes(target_phrase) if target_phrase else None
+    combinations = []
+
+    for first in normalized:
+        for second in normalized:
+            if first == second:
+                continue
+            phrase = f"{first} {second}"
+            syllables = _count_syllables(first) + _count_syllables(second)
+            if syllables != target_syllable_count:
+                continue
+            if target_phonemes is not None:
+                distance = phoneme_distance(target_phonemes, text_to_phonemes(phrase))
+                if distance > max_distance:
+                    continue
+            combinations.append(phrase)
+
+    return combinations

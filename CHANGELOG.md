@@ -12,3 +12,4 @@
 - Task 2.2: add phoneme conversion utility and tests.
 - Task 2.3: add phoneme Levenshtein distance utility and tests.
 - Task 2.4: add hard negative mining utility and tests.
+- Task 2.5: add phrase combination generator and tests.

@@ -1,6 +1,6 @@
 import unittest
 
-from src.negative_mining import find_hard_negatives
+from src.negative_mining import find_hard_negatives, generate_phrase_combinations
 from src.phonetics import phoneme_distance, text_to_phonemes
 
 
@@ -18,6 +18,19 @@ class TestNegativeMining(unittest.TestCase):
         target_phonemes = text_to_phonemes("Hi Siri")
         distances = [phoneme_distance(target_phonemes, text_to_phonemes(item)) for item in results]
         self.assertEqual(distances, sorted(distances))
+
+    def test_generate_phrase_combinations(self) -> None:
+        def syllable_count(text: str) -> int:
+            return sum(1 for p in text_to_phonemes(text) if any(ch.isdigit() for ch in p))
+
+        words = ["hi", "siri", "silly", "serious", "open"]
+        target_count = syllable_count("hi") + syllable_count("siri")
+        combos = generate_phrase_combinations(
+            words, target_count, target_phrase="Hi Siri", max_distance=3
+        )
+        self.assertTrue(any("hi silly" == c for c in combos))
+        for phrase in combos:
+            self.assertEqual(len(phrase.split()), 2)
 
 
 if __name__ == "__main__":
