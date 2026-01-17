@@ -5,3 +5,4 @@
 - Task 1.2: add pinned dependency list in requirements.txt.
 - Task 1.3: add environment setup script for virtualenv creation and dependency install.
 - Task 1.4: add dependency verification script for import/version checks.
+- Task 1.5: add background noise download script with streaming extraction.
