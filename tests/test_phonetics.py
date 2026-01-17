@@ -1,6 +1,6 @@
 import unittest
 
-from src.phonetics import text_to_phonemes
+from src.phonetics import phoneme_distance, text_to_phonemes
 
 
 class TestPhonetics(unittest.TestCase):
@@ -16,6 +16,13 @@ class TestPhonetics(unittest.TestCase):
         output = text_to_phonemes("Xyzzy")
         self.assertIsInstance(output, list)
         self.assertTrue(len(output) > 0)
+
+    def test_phoneme_distance(self) -> None:
+        self.assertEqual(phoneme_distance(["AH0"], ["AH0"]), 0)
+        self.assertEqual(phoneme_distance(["AH0"], ["AH0", "B"]), 1)
+        self.assertEqual(phoneme_distance(["AH0", "B"], ["AH0"]), 1)
+        self.assertEqual(phoneme_distance([], ["AH0"]), 1)
+        self.assertEqual(phoneme_distance([], []), 0)
 
 
 if __name__ == "__main__":

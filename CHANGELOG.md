@@ -10,3 +10,4 @@
 - Task 1.7: add acoustic resource validation script.
 - Task 2.1: add word list download/normalization script.
 - Task 2.2: add phoneme conversion utility and tests.
+- Task 2.3: add phoneme Levenshtein distance utility and tests.
