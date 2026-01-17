@@ -71,6 +71,27 @@ Example config:
 }
 ```
 
+## Dataset Downloads (Manual)
+
+If you want to fetch datasets manually instead of using scripts:
+
+- Background noise (Speech Commands v0.02):
+  - Download: `http://download.tensorflow.org/data/speech_commands_v0.02.tar.gz`
+  - Extract `_background_noise_/*.wav` into `data/noise/`
+- RIR (Room Impulse Responses):
+  - MIT IR Survey (zip): `https://mcdermottlab.mit.edu/Reverb/IR_Survey.html`
+  - OpenSLR RIRs (zip): `https://www.openslr.org/28/`
+  - Extract `.wav` files into `data/rir/`
+- Word list:
+  - `https://raw.githubusercontent.com/first20hours/google-10000-english/master/google-10000-english.txt`
+  - Save as `data/wordlist.txt` (one word per line, lowercase)
+
+You can validate the local files with:
+
+```bash
+python scripts/validate_acoustic_resources.py
+```
+
 ## Fine-Tuning
 
 After collecting failure samples:
