@@ -6,7 +6,7 @@ from unittest import mock
 
 from pydub import AudioSegment
 
-from src.tts_generator import generate_gtts
+from src.tts_generator import generate_gtts, generate_pyttsx3
 
 
 class TestTTSGenerator(unittest.TestCase):
@@ -32,6 +32,45 @@ class TestTTSGenerator(unittest.TestCase):
                 duration = wf.getnframes() / float(wf.getframerate())
                 self.assertGreater(duration, 0.5)
                 self.assertLess(duration, 5.0)
+
+    def test_generate_pyttsx3_writes_wav(self) -> None:
+        class FakeVoice:
+            def __init__(self, voice_id: str) -> None:
+                self.id = voice_id
+
+        class FakeEngine:
+            def __init__(self) -> None:
+                self.voice_id = "voice0"
+
+            def getProperty(self, name: str):
+                if name == "voices":
+                    return [FakeVoice("voice0"), FakeVoice("voice1")]
+                return None
+
+            def setProperty(self, name: str, value):
+                if name == "voice":
+                    self.voice_id = value
+
+            def save_to_file(self, text: str, path: str) -> None:
+                with wave.open(path, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    payload = (b"\x01\x02" if self.voice_id == "voice0" else b"\x03\x04")
+                    wf.writeframes(payload * 100)
+
+            def runAndWait(self) -> None:
+                return None
+
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+            "src.tts_generator.pyttsx3.init", return_value=FakeEngine()
+        ):
+            out1 = os.path.join(tmpdir, "voice0.wav")
+            out2 = os.path.join(tmpdir, "voice1.wav")
+            self.assertTrue(generate_pyttsx3("hello", out1, voice_id=0))
+            self.assertTrue(generate_pyttsx3("hello", out2, voice_id=1))
+            with open(out1, "rb") as f1, open(out2, "rb") as f2:
+                self.assertNotEqual(f1.read(), f2.read())
 
 
 if __name__ == "__main__":

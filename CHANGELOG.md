@@ -16,3 +16,4 @@
 - Task 2.6: add easy negative generator and tests.
 - Task 2.7: add text list generation script and integration test.
 - Task 3.1: add gTTS generator and tests.
+- Task 3.2: add pyttsx3 offline TTS generator and tests.
