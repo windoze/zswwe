@@ -58,3 +58,4 @@
 - Task 7.3: add fine-tuning preparation utility and tests.
 - Task 7.4: add fine-tuning dataset builder and tests.
 - Task 7.5: add fine-tuning script and tests.
+- Task 7.6: add full pipeline integration test.
