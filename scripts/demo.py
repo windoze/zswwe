@@ -36,8 +36,8 @@ def main() -> int:
     clean, sr = librosa.load(tts_path, sr=None, mono=True)
     config = {
         "sample_rate": sr,
-        "rir_paths": list(Path("data/rir").glob("*.wav")),
-        "noise_paths": list(Path("data/noise").glob("*.wav")),
+        "rir_paths": [str(p) for p in Path("data/rir").rglob("*.wav")],
+        "noise_paths": [str(p) for p in Path("data/noise").rglob("*.wav")],
         "snr_range": (5, 20),
     }
     augmented = augment_audio(clean, config)

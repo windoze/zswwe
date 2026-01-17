@@ -19,8 +19,8 @@ class TestAugmentAudioBatch(unittest.TestCase):
             sf.write(input_path, audio, 16000)
 
             config = {
-                "noise_paths": list(Path("data/noise").glob("*.wav")),
-                "rir_paths": list(Path("data/rir").glob("*.wav")),
+                "noise_paths": [str(p) for p in Path("data/noise").rglob("*.wav")],
+                "rir_paths": [str(p) for p in Path("data/rir").rglob("*.wav")],
                 "snr_range": (5, 20),
             }
             stats = augment_batch(input_dir, output_dir, config)

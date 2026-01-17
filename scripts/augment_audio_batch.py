@@ -39,8 +39,8 @@ def main() -> int:
     args = parser.parse_args()
 
     config = {
-        "noise_paths": list(Path(args.noise_dir).glob("*.wav")),
-        "rir_paths": list(Path(args.rir_dir).glob("*.wav")),
+        "noise_paths": [str(p) for p in Path(args.noise_dir).rglob("*.wav")],
+        "rir_paths": [str(p) for p in Path(args.rir_dir).rglob("*.wav")],
         "snr_range": (5, 20),
     }
     stats = augment_batch(Path(args.input_dir), Path(args.output_dir), config)

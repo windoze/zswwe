@@ -9,7 +9,7 @@ import librosa
 
 def validate_audio_files(directory: str) -> tuple[int, list[str]]:
     errors = []
-    files = glob.glob(os.path.join(directory, "*.wav"))
+    files = glob.glob(os.path.join(directory, "**", "*.wav"), recursive=True)
     for path in files:
         try:
             audio, sr = librosa.load(path, sr=None, mono=True)

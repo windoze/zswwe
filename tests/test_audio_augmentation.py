@@ -74,8 +74,8 @@ class TestAudioAugmentation(unittest.TestCase):
     def test_augment_audio_pipeline(self) -> None:
         sr = 16000
         audio = np.random.normal(scale=0.05, size=sr).astype(np.float32)
-        rir_paths = glob.glob("data/rir/*.wav")
-        noise_paths = glob.glob("data/noise/*.wav")
+        rir_paths = glob.glob("data/rir/**/*.wav", recursive=True)
+        noise_paths = glob.glob("data/noise/**/*.wav", recursive=True)
         self.assertTrue(rir_paths)
         self.assertTrue(noise_paths)
         config = {
