@@ -12,7 +12,7 @@
 - `python scripts/generate_text_lists.py "Hi Siri"`: produce phrase lists for training.
 - `python scripts/generate_tts_batch.py --variations 3`: synthesize base audio; then `python scripts/augment_audio_batch.py` and `python scripts/organize_dataset.py`.
 - `python scripts/train_model.py --epochs 30`: train a DS-CNN model; `python scripts/export_model.py --model-path models/wake_word.keras` and `python scripts/run_inference.py --model-path models/wake_word.tflite` for export/inference.
-- `python scripts/e2e_train.py "Hi Siri" --online-tts none`: full end-to-end pipeline.
+- `python scripts/e2e_train.py "Hi Siri" --online-tts none`: full end-to-end pipeline (use `--online-tts azure` for Azure TTS).
 - `python scripts/verify_dependencies.py` and `python scripts/validate_acoustic_resources.py`: sanity checks.
 
 ## Coding Style & Naming Conventions
@@ -27,7 +27,7 @@
 
 ## Configuration & Data Resources
 - Required assets live in `data/noise/`, `data/rir/`, and `data/wordlist.txt`.
-- Online TTS uses environment variables such as `AWS_POLLY_VOICE_IDS`, `AZURE_SPEECH_KEY`, and `AZURE_SPEECH_REGION`.
+- Online TTS uses environment variables such as `AWS_POLLY_VOICE_IDS`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, and optional `AZURE_TTS_VOICE_NAMES` or `AZURE_SPEECH_VOICE_NAMES`.
 
 ## Commit & Pull Request Guidelines
 - Commit messages are short, imperative, and sentence case (e.g., "Add smoke-run option to e2e training").

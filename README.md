@@ -50,6 +50,37 @@ python scripts/export_model.py --model-path models/wake_word.keras
 python scripts/run_inference.py --model-path models/wake_word.tflite
 ```
 
+## End-to-End Training (Optional)
+
+Run the full pipeline (text lists, TTS, augmentation, dataset splits, training, evaluation) in one command:
+
+```bash
+python scripts/e2e_train.py "Hi Siri" --online-tts none
+```
+
+Notes:
+- Requires `data/noise/`, `data/rir/`, and `data/wordlist.txt`.
+- Outputs artifacts under `e2e_runs/<phrase-slug>/`.
+- Use `--smoke` for a smaller, faster dry run.
+
+## Online TTS Providers
+
+Azure TTS is supported in both batch generation and end-to-end runs. Configure:
+
+```bash
+export AZURE_SPEECH_KEY=...
+export AZURE_SPEECH_REGION=...
+export AZURE_TTS_VOICE_NAMES="en-US-JennyNeural,en-US-GuyNeural"
+```
+
+Then run:
+
+```bash
+python scripts/e2e_train.py "Hi Siri" --online-tts azure
+```
+
+You can also set `AZURE_SPEECH_VOICE_NAMES` instead of `AZURE_TTS_VOICE_NAMES`.
+
 ## Configuration
 
 Model defaults live in `src/config.py`. You can provide a JSON or YAML config file:

@@ -242,12 +242,28 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.3: Implement Voice Variation Generator
+### Task 3.3: Implement Azure TTS Generator
+**Description:** Add Azure TTS function to `src/tts_generator.py`.
+**Actions:**
+- Function `generate_azure_tts(text: str, output_path: str, voice_name: Optional[str] = None) -> bool`
+- Read `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` from the environment
+- Support optional SSML prosody variants and voice selection
+- Save as 16kHz mono WAV
+
+**Validation:**
+- Returns false when Azure credentials are missing
+- Generated file exists and is non-empty
+- Voice name selection works when provided
+- Unit tests skip gracefully when Azure credentials are unavailable
+
+---
+
+### Task 3.4: Implement Voice Variation Generator
 **Description:** Add `generate_with_variations(text, output_dir, count)` to `src/tts_generator.py`.
 **Actions:**
 - Generate multiple TTS outputs using different:
-  - TTS engines (gTTS, pyttsx3)
-  - Voices (all available pyttsx3 voices)
+  - TTS engines (gTTS, pyttsx3, Azure when configured)
+  - Voices (all available pyttsx3 voices, Azure voice names when set)
   - Speed variations (if supported)
 - Save with unique filenames
 
@@ -259,7 +275,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.4: Implement RIR Convolution Augmentation
+### Task 3.5: Implement RIR Convolution Augmentation
 **Description:** Create `src/audio_augmentation.py` with reverb function.
 **Actions:**
 - Function `apply_reverb(audio: np.ndarray, rir_path: str) -> np.ndarray`
@@ -275,7 +291,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.5: Implement Background Noise Mixing
+### Task 3.6: Implement Background Noise Mixing
 **Description:** Add `add_background_noise(audio, noise_path, snr_db)` to `src/audio_augmentation.py`.
 **Actions:**
 - Load noise file (handle longer/shorter noise)
@@ -291,7 +307,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.6: Implement Air Absorption Simulation
+### Task 3.7: Implement Air Absorption Simulation
 **Description:** Add `apply_air_absorption(audio, distance_meters)` to `src/audio_augmentation.py`.
 **Actions:**
 - Simulate high-frequency attenuation
@@ -306,7 +322,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.7: Implement Full Augmentation Pipeline
+### Task 3.8: Implement Full Augmentation Pipeline
 **Description:** Add `augment_audio(audio, config)` combining all augmentations.
 **Actions:**
 - Use `audiomentations` library for pipeline
@@ -322,7 +338,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.8: Create Spectrogram Comparison Visualizer
+### Task 3.9: Create Spectrogram Comparison Visualizer
 **Description:** Create `scripts/visualize_augmentation.py` for visual validation.
 **Actions:**
 - Load clean and augmented audio
@@ -338,7 +354,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.9: Create Batch TTS Generation Script
+### Task 3.10: Create Batch TTS Generation Script
 **Description:** Create `scripts/generate_tts_batch.py` to process all text lists.
 **Actions:**
 - Read all three text lists (positives, hard_negatives, easy_negatives)
@@ -354,7 +370,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.10: Create Batch Augmentation Script
+### Task 3.11: Create Batch Augmentation Script
 **Description:** Create `scripts/augment_audio_batch.py` to augment all TTS files.
 **Actions:**
 - Read all files from `data/raw_tts/`
@@ -369,7 +385,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.11: Implement Dataset Balancing Logic
+### Task 3.12: Implement Dataset Balancing Logic
 **Description:** Create `src/dataset_utils.py` with balancing functions.
 **Actions:**
 - Function `balance_dataset(positive_dir, negative_dirs, target_ratio)`
@@ -384,7 +400,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.12: Implement Train/Val/Test Split
+### Task 3.13: Implement Train/Val/Test Split
 **Description:** Add `split_dataset(source_dir, output_dir, ratios)` to `src/dataset_utils.py`.
 **Actions:**
 - Split data: 80% train, 10% val, 10% test
@@ -400,7 +416,7 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
-### Task 3.13: Create Dataset Organization Script
+### Task 3.14: Create Dataset Organization Script
 **Description:** Create `scripts/organize_dataset.py` as main entry point.
 **Actions:**
 - Balance positive and negative samples
@@ -940,17 +956,37 @@ This document breaks down the implementation plan into granular, AI-implementabl
 
 ---
 
+## Stage 8: End-to-End Automation
+
+### Task 8.1: Create End-to-End Training Script
+**Description:** Create `scripts/e2e_train.py` as the full automation entry point.
+**Actions:**
+- Accept target wake phrase and output root
+- Mine hard/easy negatives from the wordlist
+- Synthesize audio with offline TTS plus optional online providers (Azure/AWS)
+- Apply augmentation and build train/val/test splits
+- Train the DS-CNN model and report evaluation metrics
+- Retry with additional data when target metrics are not met
+
+**Validation:**
+- `python scripts/e2e_train.py "Hi Siri" --online-tts none` completes a smoke run
+- Artifacts land under `e2e_runs/<phrase-slug>/`
+- Azure mode fails fast with a clear error if credentials are missing
+
+---
+
 ## Summary
 
-Total tasks: 58
+Total tasks: 62
 
 **Stage 1 (Infrastructure):** 7 tasks
 **Stage 2 (Text Generation):** 7 tasks
-**Stage 3 (Audio Pipeline):** 13 tasks
+**Stage 3 (Audio Pipeline):** 14 tasks
 **Stage 4 (Feature Engineering):** 7 tasks
 **Stage 5 (Model Development):** 10 tasks
 **Stage 6 (Real-Time Inference):** 8 tasks
-**Stage 7 (Calibration & Docs):** 6 tasks
+**Stage 7 (Calibration & Docs):** 8 tasks
+**Stage 8 (End-to-End Automation):** 1 task
 
 Each task is designed to be:
 - Self-contained with clear inputs/outputs
