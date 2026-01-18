@@ -264,23 +264,39 @@ def _generate_samples(
 
 
 def _evaluate_model(model_path: Path, test_dir: Path, threshold: float = 0.5) -> Dict[str, float]:
-    from src.inference import WakeWordDetector
+    if model_path.suffix == ".tflite":
+        from src.inference import WakeWordDetector
 
-    detector = WakeWordDetector(model_path)
+        detector = WakeWordDetector(model_path)
+
+        def _predict(features: np.ndarray) -> float:
+            return detector.predict(features)
+
+    else:
+        import tensorflow as tf
+        from src.metrics import f1_score
+
+        model = tf.keras.models.load_model(
+            model_path, custom_objects={"f1_score": f1_score}
+        )
+
+        def _predict(features: np.ndarray) -> float:
+            batch = np.expand_dims(features, axis=0)
+            return float(model.predict(batch, verbose=0)[0][0])
     pos_files = list((test_dir / "wake_word").rglob("*.wav"))
     neg_files = list((test_dir / "not_wake_word").rglob("*.wav"))
 
     tp = fp = tn = fn = 0
     for path in pos_files:
         features = preprocess_audio(str(path))
-        score = detector.predict(features)
+        score = _predict(features)
         if score >= threshold:
             tp += 1
         else:
             fn += 1
     for path in neg_files:
         features = preprocess_audio(str(path))
-        score = detector.predict(features)
+        score = _predict(features)
         if score >= threshold:
             fp += 1
         else:

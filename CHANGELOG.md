@@ -72,4 +72,5 @@
 - Fix librosa pitch-shift call signature in e2e training.
 - Use keyword arguments for librosa stft calls in visualization scripts.
 - Add progress logging to e2e training wrapper.
+- Fix e2e evaluation to load Keras models before TFLite conversion.
 - Task 7.8: add demo script and tests.
