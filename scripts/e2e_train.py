@@ -73,7 +73,7 @@ def _apply_augmentations(
 ) -> np.ndarray:
     if rng.random() < 0.9:
         n_steps = rng.uniform(-3.0, 3.0)
-        audio = librosa.effects.pitch_shift(audio, TARGET_SR, n_steps=n_steps)
+        audio = librosa.effects.pitch_shift(audio, sr=TARGET_SR, n_steps=n_steps)
     if rng.random() < 0.9:
         rate = rng.uniform(0.85, 1.15)
         audio = librosa.effects.time_stretch(audio, rate=rate)
