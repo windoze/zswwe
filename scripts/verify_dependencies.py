@@ -18,6 +18,7 @@ DEPENDENCIES = [
     "scipy",
     "matplotlib",
     "boto3",
+    "azure.cognitiveservices.speech",
 ]
 
 

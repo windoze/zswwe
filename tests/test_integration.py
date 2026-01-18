@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,7 +31,13 @@ class TestIntegration(unittest.TestCase):
                 sf.write(out_path, audio, 16000)
                 return True
 
-            with mock.patch("src.tts_generator.generate_gtts", side_effect=fake_write), mock.patch(
+            with mock.patch.dict(
+                os.environ,
+                {"AZURE_SPEECH_KEY": "", "AZURE_SPEECH_REGION": "", "AZURE_TTS_VOICE_NAMES": ""},
+                clear=False,
+            ), mock.patch(
+                "src.tts_generator.generate_gtts", side_effect=fake_write
+            ), mock.patch(
                 "src.tts_generator.generate_pyttsx3", side_effect=fake_write
             ), mock.patch("src.tts_generator._apply_speed_variation", return_value=None):
                 outputs = generate_with_variations("hi siri", str(tts_dir), count=1)

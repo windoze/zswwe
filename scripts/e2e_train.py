@@ -2,10 +2,14 @@
 import argparse
 import os
 import random
+import shutil
+import subprocess
+import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, Iterable, List, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
+from xml.sax.saxutils import escape
 
 import librosa
 import numpy as np
@@ -22,11 +26,12 @@ from src.training import train_model
 from src.data_pipeline import create_dataset
 from src.negative_mining import find_hard_negatives, generate_easy_negatives
 from src.phonetics import phoneme_distance, text_to_phonemes
-from src.tts_generator import generate_gtts, generate_pyttsx3
+from src.tts_generator import generate_azure_tts, generate_pyttsx3
 
 
 TARGET_SR = 16000
 TARGET_SAMPLES = TARGET_SR
+INTONATION_VARIANTS = ["neutral", "question", "rising", "falling"]
 
 
 def _slugify(text: str) -> str:
@@ -95,12 +100,48 @@ def _sample_noise_only(
     return fix_length(noise, TARGET_SAMPLES)
 
 
-def _tts_gtts_factory(tld: str) -> Callable[[str], np.ndarray]:
+def _env_list(*keys: str) -> List[str]:
+    for key in keys:
+        value = os.environ.get(key)
+        if value:
+            return [item.strip() for item in value.split(",") if item.strip()]
+    return []
+
+
+def _normalize_question(text: str) -> str:
+    stripped = text.rstrip()
+    if stripped.endswith("?"):
+        return text
+    return stripped + "?"
+
+
+def _build_ssml(text: str, variant: str) -> str:
+    escaped_text = escape(text)
+    pitch: Optional[str] = None
+    if variant == "question":
+        escaped_text = escape(_normalize_question(text))
+        pitch = "+8%"
+    elif variant == "rising":
+        pitch = "+12%"
+    elif variant == "falling":
+        pitch = "-10%"
+    if pitch:
+        escaped_text = f'<prosody pitch="{pitch}">{escaped_text}</prosody>'
+    return (
+        '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+        f'xml:lang="en-US">{escaped_text}</speak>'
+    )
+
+
+def _tts_azure_factory(voice_name: Optional[str]) -> Callable[[str], np.ndarray]:
+    voice_slug = _slugify(voice_name or "default")
+
     def _synthesize(text: str) -> np.ndarray:
-        tmp_path = Path(f".tmp_gtts_{tld}_{int(time.time() * 1000)}.wav")
+        tmp_path = Path(f".tmp_azure_{voice_slug}_{int(time.time() * 1000)}.wav")
         try:
-            if not generate_gtts(text, str(tmp_path), tld=tld):
-                raise RuntimeError("gTTS generation failed")
+            variant = random.choice(INTONATION_VARIANTS)
+            if not generate_azure_tts(text, str(tmp_path), voice_name=voice_name, variant=variant):
+                raise RuntimeError("Azure TTS generation failed")
             audio = _load_audio(tmp_path)
             return fix_length(audio, TARGET_SAMPLES)
         finally:
@@ -125,6 +166,26 @@ def _tts_pyttsx3_factory(voice_id: int) -> Callable[[str], np.ndarray]:
     return _synthesize
 
 
+def _tts_system_factory(voice_name: str) -> Callable[[str], np.ndarray]:
+    voice_slug = _slugify(voice_name or "default")
+
+    def _synthesize(text: str) -> np.ndarray:
+        tmp_path = Path(f".tmp_system_{voice_slug}_{int(time.time() * 1000)}.aiff")
+        try:
+            command = ["say"]
+            if voice_name:
+                command.extend(["-v", voice_name])
+            command.extend(["-o", str(tmp_path), text])
+            subprocess.run(command, check=True)
+            audio = _load_audio(tmp_path)
+            return fix_length(audio, TARGET_SAMPLES)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
+
+    return _synthesize
+
+
 def _tts_aws_factory(voice_id: str) -> Callable[[str], np.ndarray]:
     def _synthesize(text: str) -> np.ndarray:
         try:
@@ -132,11 +193,18 @@ def _tts_aws_factory(voice_id: str) -> Callable[[str], np.ndarray]:
         except ImportError as exc:
             raise ImportError("boto3 is required for AWS Polly") from exc
         polly = boto3.client("polly")
+        variant = random.choice(INTONATION_VARIANTS)
+        text_type = "text"
+        payload = text
+        if variant != "neutral":
+            payload = _build_ssml(text, variant)
+            text_type = "ssml"
         response = polly.synthesize_speech(
-            Text=text,
+            Text=payload,
             VoiceId=voice_id,
             OutputFormat="pcm",
             SampleRate=str(TARGET_SR),
+            TextType=text_type,
         )
         audio_stream = response.get("AudioStream")
         if audio_stream is None:
@@ -148,21 +216,24 @@ def _tts_aws_factory(voice_id: str) -> Callable[[str], np.ndarray]:
     return _synthesize
 
 
-def _build_voice_pool(require_aws: bool) -> List[Voice]:
-    voices: List[Voice] = []
+def _system_voice_names() -> List[str]:
+    if sys.platform != "darwin":
+        return []
+    if not shutil.which("say"):
+        return []
+    result = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        return []
+    voices = []
+    for line in result.stdout.splitlines():
+        parts = line.split()
+        if parts:
+            voices.append(parts[0])
+    return voices
 
-    gtts_tlds = [
-        "com",
-        "co.uk",
-        "com.au",
-        "ca",
-        "ie",
-        "co.in",
-        "co.za",
-        "com.ng",
-    ]
-    for tld in gtts_tlds:
-        voices.append(Voice(name=f"gtts-{tld}", provider="google", synthesize=_tts_gtts_factory(tld)))
+
+def _build_voice_pool(online_providers: Set[str]) -> List[Voice]:
+    voices: List[Voice] = []
 
     try:
         import pyttsx3
@@ -171,29 +242,55 @@ def _build_voice_pool(require_aws: bool) -> List[Voice]:
         engine_voices = engine.getProperty("voices") or []
         for idx, voice in enumerate(engine_voices):
             voices.append(
-                Voice(name=f"pyttsx3-{voice.id}", provider="mac", synthesize=_tts_pyttsx3_factory(idx))
+                Voice(name=f"pyttsx3-{voice.id}", provider="pyttsx3", synthesize=_tts_pyttsx3_factory(idx))
             )
     except Exception:
         pass
 
-    aws_voice_ids = []
-    env_voice_ids = os.environ.get("AWS_POLLY_VOICE_IDS")
-    if env_voice_ids:
-        aws_voice_ids = [voice.strip() for voice in env_voice_ids.split(",") if voice.strip()]
-
-    if aws_voice_ids:
-        for voice_id in aws_voice_ids:
-            voices.append(Voice(name=f"polly-{voice_id}", provider="aws", synthesize=_tts_aws_factory(voice_id)))
-    elif require_aws:
-        raise RuntimeError(
-            "AWS Polly voices required. Set AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/"
-            "AWS_DEFAULT_REGION and AWS_POLLY_VOICE_IDS (comma-separated) in .envrc."
+    for voice_name in _system_voice_names():
+        voices.append(
+            Voice(name=f"system-{voice_name}", provider="system", synthesize=_tts_system_factory(voice_name))
         )
+
+    if "azure" in online_providers:
+        if not os.environ.get("AZURE_SPEECH_KEY") or not os.environ.get("AZURE_SPEECH_REGION"):
+            raise RuntimeError(
+                "Azure TTS selected. Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in your environment."
+            )
+        try:
+            import azure.cognitiveservices.speech  # noqa: F401
+        except Exception as exc:
+            raise RuntimeError(
+                "Azure TTS selected but azure-cognitiveservices-speech is not installed."
+            ) from exc
+        azure_voice_names = _env_list("AZURE_TTS_VOICE_NAMES", "AZURE_SPEECH_VOICE_NAMES")
+        if not azure_voice_names:
+            azure_voice_names = [None]
+        for voice_name in azure_voice_names:
+            label = voice_name or "default"
+            voices.append(
+                Voice(name=f"azure-{label}", provider="azure", synthesize=_tts_azure_factory(voice_name))
+            )
+
+    if "aws" in online_providers:
+        aws_voice_ids = _env_list("AWS_POLLY_VOICE_IDS")
+        if aws_voice_ids:
+            for voice_id in aws_voice_ids:
+                voices.append(
+                    Voice(name=f"polly-{voice_id}", provider="aws", synthesize=_tts_aws_factory(voice_id))
+                )
+        else:
+            raise RuntimeError(
+                "AWS Polly selected. Set AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY/"
+                "AWS_DEFAULT_REGION and AWS_POLLY_VOICE_IDS (comma-separated) in .envrc."
+            )
 
     unique = {(voice.provider, voice.name): voice for voice in voices}
     voices = list(unique.values())
+    if not voices:
+        raise RuntimeError("No voices available. Configure local TTS or enable online providers.")
     if len(voices) < 8:
-        raise RuntimeError(f"Need at least 8 voices. Found {len(voices)}.")
+        print(f"Warning: only {len(voices)} voices available; results may be less robust.")
     return voices
 
 
@@ -336,6 +433,17 @@ def _evaluate_model(model_path: Path, test_dir: Path, threshold: float = 0.5) ->
     }
 
 
+def _parse_online_tts(value: str) -> Set[str]:
+    cleaned = value.strip().lower()
+    if not cleaned or cleaned == "none":
+        return set()
+    providers = {item.strip().lower() for item in cleaned.split(",") if item.strip()}
+    invalid = providers - {"aws", "azure"}
+    if invalid:
+        raise ValueError(f"Unsupported TTS providers: {', '.join(sorted(invalid))}")
+    return providers
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="End-to-end training for a wake phrase.")
     parser.add_argument("phrase", help="Target wake phrase (e.g., 'Hi, Alexa').")
@@ -350,9 +458,9 @@ def main() -> int:
         help="Run a small-scale flow for quick validation.",
     )
     parser.add_argument(
-        "--allow-missing-aws",
-        action="store_true",
-        help="Allow running without AWS Polly voices (not recommended).",
+        "--online-tts",
+        default="none",
+        help="Comma-separated online TTS providers: aws, azure, or none.",
     )
     parser.add_argument("--threshold", type=float, default=0.5, help="Detection threshold.")
     args = parser.parse_args()
@@ -366,7 +474,11 @@ def main() -> int:
     if not noise_paths or not rir_paths:
         raise RuntimeError("Noise/RIR resources missing. Check data/noise and data/rir.")
 
-    voices = _build_voice_pool(require_aws=not args.allow_missing_aws)
+    try:
+        online_tts = _parse_online_tts(args.online_tts)
+    except ValueError as exc:
+        parser.error(str(exc))
+    voices = _build_voice_pool(online_tts)
     sampler = VoiceSampler(voices, rng)
 
     hard_phrases, easy_phrases = _phrase_pool(phrase, wordlist, hard_min=100, easy_min=100)

@@ -6,7 +6,13 @@ from unittest import mock
 
 from pydub import AudioSegment
 
-from src.tts_generator import generate_gtts, generate_pyttsx3, generate_with_variations
+from src.tts_generator import (
+    _build_azure_ssml,
+    generate_azure_tts,
+    generate_gtts,
+    generate_pyttsx3,
+    generate_with_variations,
+)
 
 
 class TestTTSGenerator(unittest.TestCase):
@@ -81,7 +87,11 @@ class TestTTSGenerator(unittest.TestCase):
                 wf.writeframes(payload * 100)
             return True
 
-        with tempfile.TemporaryDirectory() as tmpdir, mock.patch(
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(
+            os.environ,
+            {"AZURE_SPEECH_KEY": "", "AZURE_SPEECH_REGION": "", "AZURE_TTS_VOICE_NAMES": ""},
+            clear=False,
+        ), mock.patch(
             "src.tts_generator.generate_gtts",
             side_effect=lambda text, path: fake_write(path, b"\x01\x02"),
         ), mock.patch(
@@ -93,6 +103,26 @@ class TestTTSGenerator(unittest.TestCase):
             self.assertTrue(all(os.path.isfile(path) for path in outputs))
             with open(outputs[0], "rb") as f1, open(outputs[1], "rb") as f2:
                 self.assertNotEqual(f1.read(), f2.read())
+
+    def test_generate_azure_tts_without_env(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(
+            os.environ,
+            {"AZURE_SPEECH_KEY": "", "AZURE_SPEECH_REGION": ""},
+            clear=False,
+        ):
+            out_path = os.path.join(tmpdir, "azure.wav")
+            self.assertFalse(generate_azure_tts("hello", out_path))
+
+    def test_build_azure_ssml_variants(self) -> None:
+        base = _build_azure_ssml("hello", None, "neutral")
+        self.assertIn("hello", base)
+        question = _build_azure_ssml("hello", None, "question")
+        self.assertIn("hello?", question)
+        self.assertIn('pitch="+8%"', question)
+        rising = _build_azure_ssml("hello", None, "rising")
+        self.assertIn('pitch="+12%"', rising)
+        falling = _build_azure_ssml("hello", None, "falling")
+        self.assertIn('pitch="-10%"', falling)
 
 
 if __name__ == "__main__":
