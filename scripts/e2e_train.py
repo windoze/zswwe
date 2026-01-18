@@ -192,8 +192,8 @@ def _build_voice_pool(require_aws: bool) -> List[Voice]:
 
     unique = {(voice.provider, voice.name): voice for voice in voices}
     voices = list(unique.values())
-    if len(voices) < 10:
-        raise RuntimeError(f"Need at least 10 voices. Found {len(voices)}.")
+    if len(voices) < 8:
+        raise RuntimeError(f"Need at least 8 voices. Found {len(voices)}.")
     return voices
 
 

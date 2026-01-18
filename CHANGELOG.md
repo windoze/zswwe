@@ -67,4 +67,5 @@
 - Add end-to-end training script with multi-provider TTS and heavy augmentation.
 - Add boto3 dependency and ignore e2e run artifacts.
 - Add smoke-run mode to e2e training wrapper.
+- Lower minimum required voice count to 8 in e2e training.
 - Task 7.8: add demo script and tests.
