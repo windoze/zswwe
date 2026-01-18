@@ -45,7 +45,7 @@ def main() -> int:
     sf.write(aug_path, augmented, sr)
 
     def _plot(audio, title, ax):
-        spec = librosa.amplitude_to_db(np.abs(librosa.stft(audio)), ref=np.max)
+        spec = librosa.amplitude_to_db(np.abs(librosa.stft(y=audio)), ref=np.max)
         img = librosa.display.specshow(spec, sr=sr, x_axis="time", y_axis="hz", ax=ax)
         ax.set_title(title)
         return img

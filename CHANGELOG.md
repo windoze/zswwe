@@ -70,4 +70,5 @@
 - Lower minimum required voice count to 8 in e2e training.
 - Fix librosa time-stretch call signature in e2e training.
 - Fix librosa pitch-shift call signature in e2e training.
+- Use keyword arguments for librosa stft calls in visualization scripts.
 - Task 7.8: add demo script and tests.

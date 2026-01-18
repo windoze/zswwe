@@ -9,7 +9,7 @@ import numpy as np
 
 
 def plot_spectrogram(audio: np.ndarray, sr: int, ax, title: str) -> None:
-    spec = librosa.amplitude_to_db(np.abs(librosa.stft(audio)), ref=np.max)
+    spec = librosa.amplitude_to_db(np.abs(librosa.stft(y=audio)), ref=np.max)
     img = librosa.display.specshow(spec, sr=sr, x_axis="time", y_axis="hz", ax=ax)
     ax.set_title(title)
     plt.colorbar(img, ax=ax, format="%+2.0f dB")
