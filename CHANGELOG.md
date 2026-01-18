@@ -71,4 +71,5 @@
 - Fix librosa time-stretch call signature in e2e training.
 - Fix librosa pitch-shift call signature in e2e training.
 - Use keyword arguments for librosa stft calls in visualization scripts.
+- Add progress logging to e2e training wrapper.
 - Task 7.8: add demo script and tests.

@@ -239,11 +239,16 @@ def _generate_samples(
     if ensure_total and existing >= count:
         return
     target = count - existing if ensure_total else count
+    log_every = max(1, target // 10)
+    if target:
+        print(f"Generating {target} samples in {output_dir} (existing {existing})...")
     for idx in range(existing, existing + target):
         if ambient_only:
             audio = _sample_noise_only(rng, noise_paths, rir_paths)
             out_path = output_dir / f"ambient_{idx:06d}.wav"
             sf.write(out_path, audio, TARGET_SR)
+            if (idx - existing + 1) % log_every == 0 or (idx + 1) == existing + target:
+                print(f"  {idx - existing + 1}/{target} samples")
             continue
 
         phrase = rng.choice(phrase_pool)
@@ -254,6 +259,8 @@ def _generate_samples(
         audio = _apply_augmentations(cache[key], rng, noise_paths, rir_paths)
         out_path = output_dir / f"{_slugify(phrase)}_{idx:06d}.wav"
         sf.write(out_path, audio, TARGET_SR)
+        if (idx - existing + 1) % log_every == 0 or (idx + 1) == existing + target:
+            print(f"  {idx - existing + 1}/{target} samples")
 
 
 def _evaluate_model(model_path: Path, test_dir: Path, threshold: float = 0.5) -> Dict[str, float]:
@@ -375,6 +382,7 @@ def main() -> int:
 
     for round_idx in range(1, args.max_rounds + 1):
         print(f"Round {round_idx}/{args.max_rounds}")
+        print("Preparing datasets...")
         for split in ("train", "val"):
             (dataset_dir / split / "wake_word").mkdir(parents=True, exist_ok=True)
             (dataset_dir / split / "not_wake_word").mkdir(parents=True, exist_ok=True)
@@ -385,6 +393,7 @@ def main() -> int:
         # Generate train/val
         val_ratio = 0.1
         for split, ratio in (("train", 1 - val_ratio), ("val", val_ratio)):
+            print(f"Generating {split} split...")
             split_counts = {k: int(v * ratio) for k, v in train_counts.items()}
             _generate_samples(
                 dataset_dir / split / "wake_word",
@@ -424,9 +433,10 @@ def main() -> int:
                     noise_paths,
                     rir_paths,
                     ambient_only=True,
-                )
+            )
 
         # Generate test
+        print("Generating test split...")
         _generate_samples(
             dataset_dir / "test" / "wake_word",
             [phrase],
@@ -469,12 +479,14 @@ def main() -> int:
             ensure_total=True,
         )
 
+        print("Training model...")
         train_ds = create_dataset(dataset_dir, batch_size=32, subset="train", cache=False)
         val_ds = create_dataset(dataset_dir, batch_size=32, subset="val", cache=False)
         model = create_ds_cnn_model()
         train_model(model, train_ds, val_ds, epochs=15, output_dir=model_dir, run_name="wake_word")
 
         model_path = model_dir / "wake_word.keras"
+        print("Evaluating model on test set...")
         metrics = _evaluate_model(model_path, dataset_dir / "test", threshold=args.threshold)
         print("Evaluation metrics:")
         for key, value in metrics.items():
