@@ -76,7 +76,7 @@ def _apply_augmentations(
         audio = librosa.effects.pitch_shift(audio, TARGET_SR, n_steps=n_steps)
     if rng.random() < 0.9:
         rate = rng.uniform(0.85, 1.15)
-        audio = librosa.effects.time_stretch(audio, rate)
+        audio = librosa.effects.time_stretch(audio, rate=rate)
     if rir_paths and rng.random() < 0.8:
         audio = apply_reverb(audio, str(rng.choice(rir_paths)))
     if noise_paths and rng.random() < 0.9:
